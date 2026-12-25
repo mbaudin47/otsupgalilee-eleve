@@ -1,4 +1,5 @@
 [![CircleCI](https://circleci.com/gh/mbaudin47/otsupgalilee-eleve.svg?style=svg)](https://circleci.com/gh/mbaudin47/otsupgalilee-eleve)
+[![CI](https://github.com/mbaudin47/otsupgalilee-eleve/actions/workflows/ci.yml/badge.svg)](https://github.com/mbaudin47/otsupgalilee-eleve/actions/workflows/ci.yml)
 
 ![Logo Sup Galilée](0-Deroulement/assemblage_logos.png)
 
@@ -26,8 +27,12 @@ La liste suivante présente un exemple de déroulement possible :
 * Séance 10 : introduction à SALOME et son interface graphique d'OpenTURNS
 
 ## Table des matières
-Les thèmes présentés sont les suivants :
-- [Présentation](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/Presentation.md)
+Documents transversaux :
+- [Présentation générale](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/Presentation.md)
+- [Aide-mémoire OpenTURNS (*Cheat Sheet*)](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/OpenTURNS%20cheat%20sheet.md)
+- [Table des notations mathématiques](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/Notations.md)
+
+Thèmes abordés :
 - [Thème 1 : Introduction à OpenTURNS](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/1-Intro-OT/Theme-1-introduction-OpenTURNS.md)
 - [Thème 2 : Quantification des incertitudes](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/2-Quantification/Theme-2-quantification.md)
 - [Thème 3 : Propagation des incertitudes](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/3-Propagation/Theme-3-propagation.md)
@@ -38,19 +43,26 @@ Les thèmes présentés sont les suivants :
 - [Thème 8 : Calage](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/8-Calage/Theme-8-Calage.md)
 - [Thème 9 : Fiabilité](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/9-Fiabilite/Exercice-FORM-SORM-cantilever-beam.ipynb)
 
-## Installation d'OpenTURNS
-L'environnement requis pour les séances de TP est le suivant :
-* Python ≥ 3.7 ;
-* IPython ≥ 6.5.0 ;
-* Jupyter notebook ≥ 5.6.0 ;
-* Numpy ≥ 1.15 ;
-* Scipy ≥ 1.1 ;
-* Matplotlib ≥ 2.2 ;
-* OpenTURNS ≥ 1.26.
+## Installation du contenu pédagogique
+Pour récupérer le contenu de la formation :
+```bash
+git clone https://github.com/mbaudin47/otsupgalilee-eleve.git
+cd otsupgalilee-eleve
+```
 
-Pour installer OpenTURNS, je vous recommande de suivre les instructions disponibles dans la [documentation d'OpenTURNS](http://openturns.github.io/openturns/latest/install.html).
+## Installation de l'environnement Python
 
-Avec Conda ou Mamba, l'installation d'OpenTURNS et des outils nécessaires pour les travaux pratiques peut se faire directement à partir du fichier `requirements.txt` :
+Les dépendances et versions requises sont spécifiées dans le fichier [requirements.txt](requirements.txt). Pour des instructions détaillées d'installation d'OpenTURNS, vous pouvez vous référer à la [documentation officielle d'OpenTURNS](https://openturns.github.io/openturns/latest/install.html).
+
+### Option 1 : Création automatique d'un environnement Conda (recommandé)
+Le script `setup-conda.sh` permet de créer et configurer l'environnement `venvOTSupGalilee` :
+```bash
+bash setup-conda.sh
+conda activate venvOTSupGalilee
+```
+
+### Option 2 : Installation dans un environnement existant
+Avec Conda ou Mamba :
 ```bash
 conda install --file requirements.txt
 ```
@@ -58,13 +70,33 @@ ou avec `pip` :
 ```bash
 pip install -r requirements.txt
 ```
-Alternativement, une installation manuelle minimale est possible avec :
+
+### Lancement des travaux pratiques
+Une fois l'environnement activé :
 ```bash
-conda install openturns=1.26 otmorris jupyter matplotlib scipy
+jupyter lab
 ```
 
-## Installation du contenu pédagogique
-L'instruction suivante permet de récupérer le contenu de la formation:
+## Exécution des tests unitaires
+
+Le dépôt contient une suite de tests automatisés validant l'ensemble des 107 notebooks et des scripts Python.
+
+Pour exécuter tous les tests :
 ```bash
-git clone https://github.com/mbaudin47/otsupgalilee-eleve.git
+cd tests
+bash run-all.sh
 ```
+
+### Caractéristiques de la suite de tests :
+* **Exécution parallèle :** Les tests s'exécutent automatiquement en parallèle sur tous les cœurs CPU disponibles (`ProcessPoolExecutor`).
+* **Non-arrêt sur échec :** L'évaluation se poursuit jusqu'au bout et récapitule la liste des échecs à la fin.
+* **Tableau des durées :** Un bilan trié affiche les 20 scripts les plus lents afin de repérer les goulets d'étranglement.
+
+Pour tester manuellement un dossier ou limiter le nombre de processus :
+```bash
+# Exemple sur le chapitre 8 avec 4 processus en parallèle :
+python tests/find-ipynb-files.py 8-Calage 100 -j 4
+```
+
+## Licence
+Ce projet est distribué sous licence GNU Lesser General Public License v3.0 (voir le fichier [LICENSE](LICENSE)).
