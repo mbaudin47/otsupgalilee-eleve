@@ -6,7 +6,7 @@
 # $ bash run-all.sh
 #
 
-set -xe
+set -x
 
 echo "Python interpreter"
 echo `which python`
@@ -16,16 +16,24 @@ python -c "import openturns; print(openturns.__version__); exit()"
 # Run tests
 cd ..
 
+status=0
+
 # Execute IPython Notebooks in all subdirectories
-python tests/find-ipynb-files.py . 200
+python tests/find-ipynb-files.py . 200 || status=1
 
 # Execute Python scripts in all subdirectories
-python tests/find-py-files.py 0-Deroulement
-python tests/find-py-files.py 1-Intro-OT
-python tests/find-py-files.py 2-Quantification
-python tests/find-py-files.py 3-Propagation
-python tests/find-py-files.py 4-Sensibilite
-python tests/find-py-files.py 5-Chaos
-python tests/find-py-files.py 6-krigeage
-python tests/find-py-files.py 8-Calage
-python tests/find-py-files.py 9-Fiabilite
+for d in 0-Deroulement 1-Intro-OT 2-Quantification 3-Propagation 4-Sensibilite 5-Chaos 6-krigeage 8-Calage 9-Fiabilite; do
+    python tests/find-py-files.py "$d" || status=1
+done
+
+if [ $status -ne 0 ]; then
+    echo "=================================================="
+    echo "=== CI TEST FAILURE: One or more suites failed ==="
+    echo "=================================================="
+    exit 1
+fi
+
+echo "=================================================="
+echo "=== CI TEST SUCCESS: All tests passed          ==="
+echo "=================================================="
+exit 0

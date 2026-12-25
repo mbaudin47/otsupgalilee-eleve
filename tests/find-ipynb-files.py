@@ -15,6 +15,8 @@ import warnings
 def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
     """
     Cherche la liste des fichiers .ipynb dans le répertoire courant.
+    Exécute tous les notebooks et ne s'arrête pas à la première erreur.
+    Lève une exception à la fin si au moins un notebook a échoué.
     """
     print("+ Searching in ", dirname, "...")
     all_notebooks = []
@@ -29,12 +31,18 @@ def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
     total_files = len(all_notebooks)
     files_to_test = all_notebooks[:maximumNumberOfFiles]
 
+    failed_notebooks = []
     for nbfiles, fullfile in enumerate(files_to_test):
         print("(%d) %-40s" % (nbfiles, fullfile))
-        executeIpythonNotebook(fullfile)
+        success = executeIpythonNotebook(fullfile)
+        if not success:
+            failed_notebooks.append(fullfile)
 
+    print("-" * 60)
     print("Number of tested files:", len(files_to_test))
     print("Total number of files found:", total_files)
+    print("Passed:", len(files_to_test) - len(failed_notebooks))
+    print("Failed:", len(failed_notebooks))
 
     if total_files > maximumNumberOfFiles:
         skipped = total_files - len(files_to_test)
@@ -46,39 +54,56 @@ def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
         print(msg, file=sys.stderr)
         warnings.warn(msg, UserWarning)
 
+    if failed_notebooks:
+        print("=" * 60, file=sys.stderr)
+        print("SUMMARY OF FAILED NOTEBOOKS:", file=sys.stderr)
+        for failed_file in failed_notebooks:
+            print(f"  - {failed_file}", file=sys.stderr)
+        print("=" * 60, file=sys.stderr)
+        raise RuntimeError(
+            f"{len(failed_notebooks)} notebook(s) failed during execution."
+        )
+
     return None
 
 
 def executeIpythonNotebook(ipythonNBFile):
     """
     Execute the given notebook file.
-    This function fails if the execution fails.
+    Returns True if successful, False otherwise.
     Generates a temporary script which is deleted afterwards.
     """
     print("+ Testing ", ipythonNBFile)
     dirname = os.path.dirname(ipythonNBFile)
-    # 1. Got into the directory
-    cwd = os.getcwd()
-    os.chdir(dirname)
     basename = os.path.basename(ipythonNBFile)
-    # 2. Execute the notebook
-    command = (
-        "jupyter nbconvert --ExecutePreprocessor.timeout=300 --to notebook --execute "
-    )
-    command += '"' + basename + '"'
-    print(command)
-    returncode = os.system(command)
+    cwd = os.getcwd()
+    returncode = 1
+    try:
+        if dirname:
+            os.chdir(dirname)
+        command = (
+            "jupyter nbconvert --ExecutePreprocessor.timeout=300 --to notebook --execute "
+        )
+        command += '"' + basename + '"'
+        print(command)
+        returncode = os.system(command)
+    finally:
+        filename, fileExtension = os.path.splitext(basename)
+        convertNBFile = filename + ".nbconvert" + fileExtension
+        if os.path.exists(convertNBFile):
+            print("Delete ", convertNBFile)
+            os.remove(convertNBFile)
+        os.chdir(cwd)
+
     if returncode != 0:
-        raise ValueError("Wrong return code = %s" % (returncode))
+        print(
+            f"FAILED: {ipythonNBFile} (return code = {returncode})",
+            file=sys.stderr,
+        )
+        return False
+
     print("OK")
-    # 3. Delete the temporary generated NB file
-    filename, fileExtension = os.path.splitext(basename)
-    convertNBFile = filename + ".nbconvert" + fileExtension
-    print("Delete ", convertNBFile)
-    os.remove(convertNBFile)
-    # 4. Go back where we come from
-    os.chdir(cwd)
-    return None
+    return True
 
 
 if __name__ == "__main__":
