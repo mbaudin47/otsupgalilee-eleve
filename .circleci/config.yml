@@ -3,31 +3,29 @@ version: 2.1
 jobs:
   build-and-test:
     docker:
-      - image: cimg/python:3.9
+      - image: cimg/python:3.11
     steps:
       - checkout
+      - restore_cache:
+          keys:
+            - pip-v1-{{ checksum "requirements.txt" }}
+            - pip-v1-
       - run:
-          name: Install
+          name: Install dependencies
           command: |
             set -xe
-            wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh -P /tmp
-            bash /tmp/Miniforge3-Linux-x86_64.sh -b -p $HOME/miniforge
-            export PATH="$HOME/miniforge/bin:$PATH"
-            source $HOME/miniforge/bin/activate
-            conda create --name testot -y
-            conda activate testot
-            conda config --add channels conda-forge
+            pip install --upgrade pip
             pip install --requirement requirements.txt
+      - save_cache:
+          paths:
+            - ~/.cache/pip
+          key: pip-v1-{{ checksum "requirements.txt" }}
       - run:
           name: Test
           command: |
-            export PATH="$HOME/miniforge/bin:$PATH"
-            source $HOME/miniforge/bin/activate
-            conda activate testot
             ./.circleci/run_docker_linux.sh
 
 workflows:
   main:
     jobs:
       - build-and-test
-
