@@ -17,7 +17,7 @@ python -c "import openturns; print(openturns.__version__); exit()"
 cd ..
 
 # Execute IPython Notebooks in all subdirectories
-python tests/find-ipynb-files.py .
+python tests/find-ipynb-files.py . 200
 
 # Execute Python scripts in all subdirectories
 python tests/find-py-files.py 0-Deroulement
