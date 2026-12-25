@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        shell: bash -el {0}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Miniforge (Conda)
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          channels: conda-forge
+          auto-activate-base: false
+          activate-environment: testot
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --requirement requirements.txt
+
+      - name: Run tests
+        run: |
+          cd tests
+          bash run-all.sh
