@@ -1,4 +1,4 @@
-numpy
+numpy<2
 matplotlib
 scipy
 jupyter
@@ -12,4 +12,4 @@ tqdm
 tabulate
 openturns==1.26
 otmorris
-otbenchmark
+otbenchmark>=0.2.1
