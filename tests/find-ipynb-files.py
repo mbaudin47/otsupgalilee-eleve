@@ -4,18 +4,65 @@ Find Ipython Notebook files in the directory, and subdirectories.
 
 Examples
 --------
-$ python3 find-ipynb-files.py <directoryname> [maximumNumberOfFiles]
+$ python3 find-ipynb-files.py <directoryname> [maximumNumberOfFiles] [-j jobs]
 """
 
+import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import os
+import subprocess
 import sys
+import time
 import warnings
 
 
-def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
+def executeIpythonNotebook(ipythonNBFile):
+    """
+    Execute the given notebook file using jupyter nbconvert.
+    Returns (ipythonNBFile, returncode == 0, elapsed_time, stderr_output).
+    Generates a temporary script which is deleted afterwards.
+    """
+    dirname = os.path.dirname(ipythonNBFile)
+    basename = os.path.basename(ipythonNBFile)
+    command = [
+        "jupyter",
+        "nbconvert",
+        "--ExecutePreprocessor.timeout=300",
+        "--to",
+        "notebook",
+        "--execute",
+        basename,
+    ]
+    t0 = time.time()
+    try:
+        res = subprocess.run(
+            command,
+            cwd=dirname if dirname else None,
+            capture_output=True,
+            text=True,
+        )
+        returncode = res.returncode
+        stderr = res.stderr
+    except Exception as e:
+        returncode = 1
+        stderr = str(e)
+    finally:
+        filename, fileExtension = os.path.splitext(basename)
+        convertNBFile = os.path.join(
+            dirname, filename + ".nbconvert" + fileExtension
+        )
+        if os.path.exists(convertNBFile):
+            os.remove(convertNBFile)
+
+    elapsed = time.time() - t0
+    success = returncode == 0
+    return ipythonNBFile, success, elapsed, stderr
+
+
+def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100, n_jobs=None):
     """
     Cherche la liste des fichiers .ipynb dans le répertoire courant.
-    Exécute tous les notebooks et ne s'arrête pas à la première erreur.
+    Exécute tous les notebooks en parallèle et ne s'arrête pas à la première erreur.
     Lève une exception à la fin si au moins un notebook a échoué.
     """
     print("+ Searching in ", dirname, "...")
@@ -31,18 +78,55 @@ def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
     total_files = len(all_notebooks)
     files_to_test = all_notebooks[:maximumNumberOfFiles]
 
+    if n_jobs is None or n_jobs <= 0:
+        n_jobs = os.cpu_count() or 1
+    n_jobs = min(n_jobs, max(len(files_to_test), 1))
+
+    print(
+        f"Executing {len(files_to_test)} notebook(s) with {n_jobs} parallel worker(s)..."
+    )
+
     failed_notebooks = []
-    for nbfiles, fullfile in enumerate(files_to_test):
-        print("(%d) %-40s" % (nbfiles, fullfile))
-        success = executeIpythonNotebook(fullfile)
-        if not success:
-            failed_notebooks.append(fullfile)
+    t_start = time.time()
+
+    if n_jobs == 1 or len(files_to_test) <= 1:
+        for idx, fullfile in enumerate(files_to_test):
+            print(f"({idx}) {fullfile}")
+            _, success, elapsed, stderr = executeIpythonNotebook(fullfile)
+            if success:
+                print(f"OK ({elapsed:.2f} s)")
+            else:
+                print(f"FAILED ({elapsed:.2f} s)\n{stderr}", file=sys.stderr)
+                failed_notebooks.append(fullfile)
+    else:
+        with ProcessPoolExecutor(max_workers=n_jobs) as executor:
+            future_to_file = {
+                executor.submit(executeIpythonNotebook, f): f
+                for f in files_to_test
+            }
+            completed_count = 0
+            for future in as_completed(future_to_file):
+                fullfile, success, elapsed, stderr = future.result()
+                completed_count += 1
+                if success:
+                    print(
+                        f"({completed_count}/{len(files_to_test)}) OK: {fullfile} ({elapsed:.2f} s)"
+                    )
+                else:
+                    print(
+                        f"({completed_count}/{len(files_to_test)}) FAILED: {fullfile} ({elapsed:.2f} s)\n{stderr}",
+                        file=sys.stderr,
+                    )
+                    failed_notebooks.append(fullfile)
+
+    total_time = time.time() - t_start
 
     print("-" * 60)
     print("Number of tested files:", len(files_to_test))
     print("Total number of files found:", total_files)
     print("Passed:", len(files_to_test) - len(failed_notebooks))
     print("Failed:", len(failed_notebooks))
+    print(f"Total elapsed time: {total_time:.2f} s")
 
     if total_files > maximumNumberOfFiles:
         skipped = total_files - len(files_to_test)
@@ -67,53 +151,31 @@ def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
     return None
 
 
-def executeIpythonNotebook(ipythonNBFile):
-    """
-    Execute the given notebook file.
-    Returns True if successful, False otherwise.
-    Generates a temporary script which is deleted afterwards.
-    """
-    print("+ Testing ", ipythonNBFile)
-    dirname = os.path.dirname(ipythonNBFile)
-    basename = os.path.basename(ipythonNBFile)
-    cwd = os.getcwd()
-    returncode = 1
-    try:
-        if dirname:
-            os.chdir(dirname)
-        command = (
-            "jupyter nbconvert --ExecutePreprocessor.timeout=300 --to notebook --execute "
-        )
-        command += '"' + basename + '"'
-        print(command)
-        returncode = os.system(command)
-    finally:
-        filename, fileExtension = os.path.splitext(basename)
-        convertNBFile = filename + ".nbconvert" + fileExtension
-        if os.path.exists(convertNBFile):
-            print("Delete ", convertNBFile)
-            os.remove(convertNBFile)
-        os.chdir(cwd)
-
-    if returncode != 0:
-        print(
-            f"FAILED: {ipythonNBFile} (return code = {returncode})",
-            file=sys.stderr,
-        )
-        return False
-
-    print("OK")
-    return True
-
-
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or len(sys.argv) > 3:
-        print("Number of arguments=%d" % (len(sys.argv)))
-        print("Arguments=%s" % (sys.argv))
-        raise Exception("find-ipynb-files.py <directoryname> [maximumNumberOfFiles]")
+    parser = argparse.ArgumentParser(
+        description="Find and execute IPython notebook files in parallel."
+    )
+    parser.add_argument("dirname", help="Directory to search for notebooks")
+    parser.add_argument(
+        "maximumNumberOfFiles",
+        nargs="?",
+        type=int,
+        default=100,
+        help="Maximum number of notebooks to execute (default: 100)",
+    )
+    parser.add_argument(
+        "-j",
+        "--jobs",
+        type=int,
+        default=None,
+        help="Number of parallel workers (default: all CPU cores)",
+    )
+    args = parser.parse_args()
 
-    dirname = sys.argv[1]
-    maximumNumberOfFiles = int(sys.argv[2]) if len(sys.argv) == 3 else 100
-    print(f"dirname = {dirname}")
+    print(f"dirname = {args.dirname}")
     print("CWD = ", os.getcwd())
-    findIpythonNotebookfiles(dirname, maximumNumberOfFiles=maximumNumberOfFiles)
+    findIpythonNotebookfiles(
+        args.dirname,
+        maximumNumberOfFiles=args.maximumNumberOfFiles,
+        n_jobs=args.jobs,
+    )

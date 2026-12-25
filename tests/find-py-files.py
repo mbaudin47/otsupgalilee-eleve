@@ -4,18 +4,49 @@ Find Python script files in the directory, and subdirectories.
 
 Examples
 --------
-$ python3 find-py-files.py <directoryname> [maximumNumberOfFiles]
+$ python3 find-py-files.py <directoryname> [maximumNumberOfFiles] [-j jobs]
 """
 
+import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import os
+import subprocess
 import sys
+import time
 import warnings
 
 
-def findPythonScriptFiles(dirname, maximumNumberOfFiles=100):
+def executePythonScript(pythonFile):
+    """
+    Execute the given Python script file.
+    Returns (pythonFile, returncode == 0, elapsed_time, stderr_output).
+    """
+    dirname = os.path.dirname(pythonFile)
+    basename = os.path.basename(pythonFile)
+    command = ["python", basename]
+    t0 = time.time()
+    try:
+        res = subprocess.run(
+            command,
+            cwd=dirname if dirname else None,
+            capture_output=True,
+            text=True,
+        )
+        returncode = res.returncode
+        stderr = res.stderr
+    except Exception as e:
+        returncode = 1
+        stderr = str(e)
+
+    elapsed = time.time() - t0
+    success = returncode == 0
+    return pythonFile, success, elapsed, stderr
+
+
+def findPythonScriptFiles(dirname, maximumNumberOfFiles=100, n_jobs=None):
     """
     Cherche la liste des fichiers .py dans le répertoire courant.
-    Exécute tous les scripts et ne s'arrête pas à la première erreur.
+    Exécute tous les scripts en parallèle et ne s'arrête pas à la première erreur.
     Lève une exception à la fin si au moins un script a échoué.
     """
     print("+ Searching in ", dirname, "...")
@@ -31,18 +62,60 @@ def findPythonScriptFiles(dirname, maximumNumberOfFiles=100):
     total_files = len(all_scripts)
     files_to_test = all_scripts[:maximumNumberOfFiles]
 
+    if not files_to_test:
+        print("Number of tested files: 0")
+        print("Total number of files found: 0")
+        return None
+
+    if n_jobs is None or n_jobs <= 0:
+        n_jobs = os.cpu_count() or 1
+    n_jobs = min(n_jobs, max(len(files_to_test), 1))
+
+    print(
+        f"Executing {len(files_to_test)} script(s) with {n_jobs} parallel worker(s)..."
+    )
+
     failed_scripts = []
-    for nbfiles, fullfile in enumerate(files_to_test):
-        print("(%d) %-40s" % (nbfiles, fullfile))
-        success = executePythonScript(fullfile)
-        if not success:
-            failed_scripts.append(fullfile)
+    t_start = time.time()
+
+    if n_jobs == 1 or len(files_to_test) <= 1:
+        for idx, fullfile in enumerate(files_to_test):
+            print(f"({idx}) {fullfile}")
+            _, success, elapsed, stderr = executePythonScript(fullfile)
+            if success:
+                print(f"OK ({elapsed:.2f} s)")
+            else:
+                print(f"FAILED ({elapsed:.2f} s)\n{stderr}", file=sys.stderr)
+                failed_scripts.append(fullfile)
+    else:
+        with ProcessPoolExecutor(max_workers=n_jobs) as executor:
+            future_to_file = {
+                executor.submit(executePythonScript, f): f
+                for f in files_to_test
+            }
+            completed_count = 0
+            for future in as_completed(future_to_file):
+                fullfile, success, elapsed, stderr = future.result()
+                completed_count += 1
+                if success:
+                    print(
+                        f"({completed_count}/{len(files_to_test)}) OK: {fullfile} ({elapsed:.2f} s)"
+                    )
+                else:
+                    print(
+                        f"({completed_count}/{len(files_to_test)}) FAILED: {fullfile} ({elapsed:.2f} s)\n{stderr}",
+                        file=sys.stderr,
+                    )
+                    failed_scripts.append(fullfile)
+
+    total_time = time.time() - t_start
 
     print("-" * 60)
     print("Number of tested files:", len(files_to_test))
     print("Total number of files found:", total_files)
     print("Passed:", len(files_to_test) - len(failed_scripts))
     print("Failed:", len(failed_scripts))
+    print(f"Total elapsed time: {total_time:.2f} s")
 
     if total_files > maximumNumberOfFiles:
         skipped = total_files - len(files_to_test)
@@ -67,46 +140,31 @@ def findPythonScriptFiles(dirname, maximumNumberOfFiles=100):
     return None
 
 
-def executePythonScript(pythonFile):
-    """
-    Execute the given Python script file.
-    Returns True if successful, False otherwise.
-    Generates a temporary script which is deleted afterwards.
-    """
-    print("+ Testing ", pythonFile)
-    dirname = os.path.dirname(pythonFile)
-    basename = os.path.basename(pythonFile)
-    cwd = os.getcwd()
-    returncode = 1
-    try:
-        if dirname:
-            os.chdir(dirname)
-        command = "python "
-        command += '"' + basename + '"'
-        print(command)
-        returncode = os.system(command)
-    finally:
-        os.chdir(cwd)
-
-    if returncode != 0:
-        print(
-            f"FAILED: {pythonFile} (return code = {returncode})",
-            file=sys.stderr,
-        )
-        return False
-
-    print("OK")
-    return True
-
-
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or len(sys.argv) > 3:
-        print("Number of arguments=%d" % (len(sys.argv)))
-        print("Arguments=%s" % (sys.argv))
-        raise Exception("find-py-files.py <directoryname> [maximumNumberOfFiles]")
+    parser = argparse.ArgumentParser(
+        description="Find and execute Python script files in parallel."
+    )
+    parser.add_argument("dirname", help="Directory to search for scripts")
+    parser.add_argument(
+        "maximumNumberOfFiles",
+        nargs="?",
+        type=int,
+        default=100,
+        help="Maximum number of scripts to execute (default: 100)",
+    )
+    parser.add_argument(
+        "-j",
+        "--jobs",
+        type=int,
+        default=None,
+        help="Number of parallel workers (default: all CPU cores)",
+    )
+    args = parser.parse_args()
 
-    dirname = sys.argv[1]
-    maximumNumberOfFiles = int(sys.argv[2]) if len(sys.argv) == 3 else 100
-    print(f"dirname = {dirname}")
+    print(f"dirname = {args.dirname}")
     print(f"CWD = {os.getcwd()}")
-    findPythonScriptFiles(dirname, maximumNumberOfFiles=maximumNumberOfFiles)
+    findPythonScriptFiles(
+        args.dirname,
+        maximumNumberOfFiles=args.maximumNumberOfFiles,
+        n_jobs=args.jobs,
+    )
