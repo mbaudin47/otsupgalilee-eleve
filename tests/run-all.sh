@@ -17,14 +17,21 @@ python -c "import openturns; print(openturns.__version__); exit()"
 cd ..
 
 status=0
+DURATIONS_FILE="tests/.durations.csv"
+rm -f "$DURATIONS_FILE"
 
 # Execute IPython Notebooks in all subdirectories
-python tests/find-ipynb-files.py . 200 || status=1
+python tests/find-ipynb-files.py . 200 --durations-file "$DURATIONS_FILE" || status=1
 
 # Execute Python scripts in all subdirectories
 for d in 0-Deroulement 1-Intro-OT 2-Quantification 3-Propagation 4-Sensibilite 5-Chaos 6-krigeage 8-Calage 9-Fiabilite; do
-    python tests/find-py-files.py "$d" || status=1
+    python tests/find-py-files.py "$d" --durations-file "$DURATIONS_FILE" || status=1
 done
+
+# Print summary table of execution durations
+if [ -f "$DURATIONS_FILE" ]; then
+    python tests/print-durations.py "$DURATIONS_FILE"
+fi
 
 if [ $status -ne 0 ]; then
     echo "=================================================="

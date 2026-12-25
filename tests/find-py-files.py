@@ -4,11 +4,12 @@ Find Python script files in the directory, and subdirectories.
 
 Examples
 --------
-$ python3 find-py-files.py <directoryname> [maximumNumberOfFiles] [-j jobs]
+$ python3 find-py-files.py <directoryname> [maximumNumberOfFiles] [-j jobs] [--durations-file file]
 """
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
+import csv
 import os
 import subprocess
 import sys
@@ -43,7 +44,9 @@ def executePythonScript(pythonFile):
     return pythonFile, success, elapsed, stderr
 
 
-def findPythonScriptFiles(dirname, maximumNumberOfFiles=100, n_jobs=None):
+def findPythonScriptFiles(
+    dirname, maximumNumberOfFiles=100, n_jobs=None, durations_file=None
+):
     """
     Cherche la liste des fichiers .py dans le répertoire courant.
     Exécute tous les scripts en parallèle et ne s'arrête pas à la première erreur.
@@ -76,12 +79,14 @@ def findPythonScriptFiles(dirname, maximumNumberOfFiles=100, n_jobs=None):
     )
 
     failed_scripts = []
+    timing_records = []
     t_start = time.time()
 
     if n_jobs == 1 or len(files_to_test) <= 1:
         for idx, fullfile in enumerate(files_to_test):
             print(f"({idx}) {fullfile}")
             _, success, elapsed, stderr = executePythonScript(fullfile)
+            timing_records.append((fullfile, success, elapsed))
             if success:
                 print(f"OK ({elapsed:.2f} s)")
             else:
@@ -97,6 +102,7 @@ def findPythonScriptFiles(dirname, maximumNumberOfFiles=100, n_jobs=None):
             for future in as_completed(future_to_file):
                 fullfile, success, elapsed, stderr = future.result()
                 completed_count += 1
+                timing_records.append((fullfile, success, elapsed))
                 if success:
                     print(
                         f"({completed_count}/{len(files_to_test)}) OK: {fullfile} ({elapsed:.2f} s)"
@@ -109,6 +115,19 @@ def findPythonScriptFiles(dirname, maximumNumberOfFiles=100, n_jobs=None):
                     failed_scripts.append(fullfile)
 
     total_time = time.time() - t_start
+
+    # Export durations to CSV if requested
+    if durations_file:
+        dir_durations = os.path.dirname(os.path.abspath(durations_file))
+        if dir_durations:
+            os.makedirs(dir_durations, exist_ok=True)
+        with open(durations_file, "a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            for fullfile, success, elapsed in timing_records:
+                status_str = "OK" if success else "FAILED"
+                writer.writerow(
+                    ["script", fullfile, f"{elapsed:.3f}", status_str]
+                )
 
     print("-" * 60)
     print("Number of tested files:", len(files_to_test))
@@ -159,6 +178,11 @@ if __name__ == "__main__":
         default=None,
         help="Number of parallel workers (default: all CPU cores)",
     )
+    parser.add_argument(
+        "--durations-file",
+        default=None,
+        help="Fichier CSV pour enregistrer les durées d'exécution",
+    )
     args = parser.parse_args()
 
     print(f"dirname = {args.dirname}")
@@ -167,4 +191,5 @@ if __name__ == "__main__":
         args.dirname,
         maximumNumberOfFiles=args.maximumNumberOfFiles,
         n_jobs=args.jobs,
+        durations_file=args.durations_file,
     )
