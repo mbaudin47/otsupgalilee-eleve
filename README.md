@@ -50,8 +50,16 @@ L'environnement requis pour les séances de TP est le suivant :
 
 Pour installer OpenTURNS, je vous recommande de suivre les instructions disponibles dans la [documentation d'OpenTURNS](http://openturns.github.io/openturns/latest/install.html).
 
-Avec Conda, l'installation d'OpenTURNS et des outils nécessaires pour les travaux pratiques se fait avec les commandes :
+Avec Conda ou Mamba, l'installation d'OpenTURNS et des outils nécessaires pour les travaux pratiques peut se faire directement à partir du fichier `requirements.txt` :
+```bash
+conda install --file requirements.txt
 ```
+ou avec `pip` :
+```bash
+pip install -r requirements.txt
+```
+Alternativement, une installation manuelle minimale est possible avec :
+```bash
 conda install openturns=1.26 otmorris jupyter matplotlib scipy
 ```
 
