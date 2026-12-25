@@ -10,7 +10,7 @@ $ python3 find-ipynb-files.py <directoryname>
 import os
 
 
-def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
+def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=200):
     """
     Cherche la liste des fichiers .ipynb dans le répertoire courant.
     """
@@ -24,8 +24,10 @@ def findIpythonNotebookfiles(dirname, maximumNumberOfFiles=100):
                 print("(%d) %-40s" % (nbfiles, fullfile))
                 nbfiles = nbfiles + 1
                 executeIpythonNotebook(fullfile)
-                if nbfiles > maximumNumberOfFiles:
+                if nbfiles >= maximumNumberOfFiles:
                     break
+        if nbfiles >= maximumNumberOfFiles:
+            break
     print("Number of tested files:", nbfiles)
     return None
 
