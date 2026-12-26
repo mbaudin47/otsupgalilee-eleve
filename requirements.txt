@@ -10,6 +10,6 @@ flake8
 statsmodels
 tqdm
 tabulate
-openturns==1.26
+openturns==1.28
 otmorris
 otbenchmark>=0.2.1

@@ -4,14 +4,14 @@
 ![Logo Sup Galilée](0-Deroulement/assemblage_logos.png)
 
 # otsupgalilee-eleve
-Cette page présente le matériel pédagogique à destination des élèves pour des cours OpenTURNS à SupGalilée (Université Paris XIII), dans l'option Mathématiques Appliquées et Calcul Scientifique (MACS). L'objectif pédagogique de ce cours est de compléter la formation des élèves sur le traitement des incertitudes par une formation qui mêle la théorie et la pratique en langage Python avec la librairie OpenTURNS.
+Cette page présente le matériel pédagogique à destination des élèves pour des cours OpenTURNS à SupGalilée (Université Paris XIII), dans l'option Mathématiques Appliquées et Calcul Scientifique (MACS). L'objectif pédagogique de ce cours est de compléter la formation des élèves sur le traitement des incertitudes par une formation qui mêle la théorie et la pratique en langage Python avec la bibliothèque OpenTURNS.
 Nous fournissons des rappels de cours ainsi que des présentations thématiques accompagnés d'exercices corrigés. Plusieurs devoirs sont fournis pour chaque thème. 
 
 **Contact** : Michaël Baudin, michael.baudin.supgalilee@gmail.com
 
 ## Principes
 Les principes généraux de la formation sont les suivants.
-* Travaux pratiques OpenTURNS : 16 séances de 3h de novembre à février
+* Travaux pratiques OpenTURNS : 12 séances de 3h de janvier à février
 * Évaluation : Travail, éventuellement en groupe, sur un projet.
 
 La liste suivante présente un exemple de déroulement possible :
@@ -29,7 +29,7 @@ La liste suivante présente un exemple de déroulement possible :
 ## Table des matières
 Documents transversaux :
 - [Présentation générale](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/Presentation.md)
-- [Aide-mémoire OpenTURNS (*Cheat Sheet*)](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/OpenTURNS%20cheat%20sheet.md)
+- [Aide-mémoire OpenTURNS](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/OpenTURNS%20cheat%20sheet.md)
 - [Table des notations mathématiques](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/Notations.md)
 
 Thèmes abordés :
@@ -79,7 +79,7 @@ jupyter lab
 
 ## Exécution des tests unitaires
 
-Le dépôt contient une suite de tests automatisés validant l'ensemble des 107 notebooks et des scripts Python.
+Le dépôt contient une suite de tests automatisés validant l'ensemble des 84 notebooks élèves et des scripts Python.
 
 Pour exécuter tous les tests :
 ```bash
@@ -97,6 +97,9 @@ Pour tester manuellement un dossier ou limiter le nombre de processus :
 # Exemple sur le chapitre 8 avec 4 processus en parallèle :
 python tests/find-ipynb-files.py 8-Calage 100 -j 4
 ```
+
+## Historique des versions
+L'historique complet des évolutions par promotion et version d'OpenTURNS est consigné dans le fichier [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 Ce projet est distribué sous licence GNU Lesser General Public License v3.0 (voir le fichier [LICENSE](LICENSE)).
