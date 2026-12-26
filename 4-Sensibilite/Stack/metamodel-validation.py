@@ -50,7 +50,7 @@ sampleY = g(sampleX)
 
 myLeastSquares = ot.LinearLeastSquares(sampleX, sampleY)
 myLeastSquares.run()
-responseSurface = myLeastSquares.getMetaModel()
+responseSurface = myLeastSquares.getResult().getMetaModel()
 
 val = ot.MetaModelValidation(sampleY, responseSurface(sampleX))
 

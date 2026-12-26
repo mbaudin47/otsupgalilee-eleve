@@ -24,7 +24,7 @@ outputdata = g(inputdata)
 basis = ot.ConstantBasisFactory(dimension).build()
 covarianceModel = ot.SphericalModel(dimension)
 covarianceModel.setScale(inputdata.getMax())  # Trick A
-fitter = otexp.GaussianProcessFitter(inputdata, outputdata, covarianceModel, basis)
+fitter = ot.GaussianProcessFitter(inputdata, outputdata, covarianceModel, basis)
 # Trick B, v2
 x_range = inputdata.getMax() - inputdata.getMin()
 scale_max_factor = 2.0  # Must be > 1, tune this to match your problem
@@ -34,7 +34,7 @@ minimum_scale_bounds = scale_min_factor * x_range
 scaleOptimizationBounds = ot.Interval(minimum_scale_bounds, maximum_scale_bounds)
 fitter.setOptimizationBounds(scaleOptimizationBounds)
 fitter.run()
-gpr = otexp.GaussianProcessRegression(fitter.getResult())
+gpr = ot.GaussianProcessRegression(fitter.getResult())
 gpr.run()
 gpr_result = gpr.getResult()
 metamodel = gpr_result.getMetaModel()
