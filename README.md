@@ -29,7 +29,7 @@ La liste suivante présente un exemple de déroulement possible :
 ## Table des matières
 Documents transversaux :
 - [Présentation générale](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/Presentation.md)
-- [Aide-mémoire OpenTURNS (*Cheat Sheet*)](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/OpenTURNS%20cheat%20sheet.md)
+- [Aide-mémoire OpenTURNS](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/OpenTURNS%20cheat%20sheet.md)
 - [Table des notations mathématiques](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/0-Deroulement/Notations.md)
 
 Thèmes abordés :
