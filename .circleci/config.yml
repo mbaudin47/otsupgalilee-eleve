@@ -23,7 +23,12 @@ jobs:
       - run:
           name: Test
           command: |
+            export N_JOBS=2
             ./.circleci/run_docker_linux.sh
+      - store_artifacts:
+          path: tests/.durations.csv
+          destination: test-durations.csv
+          when: always
 
 workflows:
   main:

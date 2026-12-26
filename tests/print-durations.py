@@ -56,18 +56,20 @@ def print_durations_report(csv_file, top_n=20, show_all=False):
     # Check for failed tests and alert prominently
     failed_records = [r for r in records if r["status"] == "FAILED"]
     if failed_records:
-        print("\n" + "!" * 80, file=sys.stderr)
+        print("\n" + "!" * 80, file=sys.stderr, flush=True)
         print(
             f"  ATTENTION : {len(failed_records)} TEST(S) EN ÉCHEC (FAILED)",
             file=sys.stderr,
+            flush=True,
         )
-        print("!" * 80, file=sys.stderr)
+        print("!" * 80, file=sys.stderr, flush=True)
         for r in failed_records:
             print(
                 f"  - [{r['type']}] {r['file']} ({r['duration']:.2f} s)",
                 file=sys.stderr,
+                flush=True,
             )
-        print("!" * 80 + "\n", file=sys.stderr)
+        print("!" * 80 + "\n", file=sys.stderr, flush=True)
 
     # Number of items to display
     display_records = records if show_all else records[:top_n]
@@ -78,13 +80,14 @@ def print_durations_report(csv_file, top_n=20, show_all=False):
         else f"CLASSEMENT DE TOUS LES TESTS PAR DURÉE ({total_files} FICHIERS)"
     )
 
-    print("\n" + "=" * 80)
-    print(header_title)
-    print("=" * 80)
+    print("\n" + "=" * 80, flush=True)
+    print(header_title, flush=True)
+    print("=" * 80, flush=True)
     print(
-        f"{'Rang':<5} {'Durée (s)':<11} {'Part (%)':<10} {'Statut':<8} {'Type':<10} {'Fichier'}"
+        f"{'Rang':<5} {'Durée (s)':<11} {'Part (%)':<10} {'Statut':<8} {'Type':<10} {'Fichier'}",
+        flush=True,
     )
-    print("-" * 80)
+    print("-" * 80, flush=True)
 
     for rank, rec in enumerate(display_records, 1):
         pct = (
@@ -93,21 +96,24 @@ def print_durations_report(csv_file, top_n=20, show_all=False):
             else 0.0
         )
         print(
-            f"{rank:<5} {rec['duration']:<11.2f} {pct:<10.1f} {rec['status']:<8} {rec['type']:<10} {rec['file']}"
+            f"{rank:<5} {rec['duration']:<11.2f} {pct:<10.1f} {rec['status']:<8} {rec['type']:<10} {rec['file']}",
+            flush=True,
         )
 
-    print("-" * 80)
-    print("Statistiques globales :")
-    print(f"  - Total fichiers testés        : {total_files}")
-    print(f"  - Durée cumulée (temps CPU)   : {total_cpu_time:.2f} s")
-    print(f"  - Durée moyenne par fichier   : {avg_time:.2f} s")
+    print("-" * 80, flush=True)
+    print("Statistiques globales :", flush=True)
+    print(f"  - Total fichiers testés        : {total_files}", flush=True)
+    print(f"  - Durée cumulée (temps CPU)   : {total_cpu_time:.2f} s", flush=True)
+    print(f"  - Durée moyenne par fichier   : {avg_time:.2f} s", flush=True)
     print(
-        f"  - Fichier le plus rapide      : {min_time:.2f} s ({records[-1]['file']})"
+        f"  - Fichier le plus rapide      : {min_time:.2f} s ({records[-1]['file']})",
+        flush=True,
     )
     print(
-        f"  - Fichier le plus lent        : {max_time:.2f} s ({records[0]['file']})"
+        f"  - Fichier le plus lent        : {max_time:.2f} s ({records[0]['file']})",
+        flush=True,
     )
-    print("=" * 80 + "\n")
+    print("=" * 80 + "\n", flush=True)
 
 
 if __name__ == "__main__":

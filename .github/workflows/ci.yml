@@ -34,3 +34,11 @@ jobs:
         run: |
           cd tests
           bash run-all.sh
+
+      - name: Upload test durations artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-durations
+          path: tests/.durations.csv
+          if-no-files-found: ignore
