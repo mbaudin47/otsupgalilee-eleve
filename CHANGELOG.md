@@ -65,12 +65,24 @@ Année universitaire 2025-2026, basée sur OpenTURNS 1.26.
 Année universitaire 2024-2025, basée sur OpenTURNS 1.24.
 
 ### Ajouté
-- Exercices et devoirs de calage bayésien et déterministe avec `NonLinearLeastSquaresCalibration`.
-- Analyse de variance et décomposition polynomiale du chaos sur le cas de la poutre console.
-- Devoirs sur la copule gaussienne et la convolution de densités (`2-Quantification`).
+- **Calage déterministe et bayésien (Thème 8) :** Création des carnets `Exercice-calage-deterministe-Chaboche.ipynb` (moindres carrés linéaires, analyse de la fonction coût) et `Exercice-calage-bayesien-Chaboche.ipynb` (calage gaussien non linéaire et tracé des lois a posteriori).
+- **Organisation des devoirs :** Création de sous-dossiers dédiés `Devoirs/` dans `1-Intro-OT` et `2-Quantification`, incluant le sujet d'examen `Hebey-2022-2023-Exercice-1-sujet.ipynb`.
+- **Analyse d'incertitudes sur la poutre console :** Calcul de l'espérance du développement de Taylor d'ordre 2 (`3-Propagation`) et explicitation des estimateurs de Sobol (Saltelli et Martinez) face aux indices SRC (`4-Sensibilite`).
+- **Formatage tabulaire :** Intégration de la bibliothèque `tabulate` dans `requirements.txt` pour le rendu propre des tableaux de synthèse dans les carnets.
 
 ### Modifié
-- Actualisation de l'ensemble des carnets pour OpenTURNS 1.24.
+- **Migration vers OpenTURNS 1.24 :** Mise à niveau globale de l'ensemble des carnets et scripts du cours.
+- **Évolution de l'API des distributions :** Remplacement systématique de `ComposedDistribution` par `JointDistribution` (`1-Intro-OT` et `2-Quantification`).
+- **Évolution de l'API du chaos polynomial :** Remplacement de `getStrataCumulatedCardinal` par `getBasisSizeFromTotalDegree`.
+- **Disposition graphique :** Utilisation de `createGridFromGraphList` pour la génération des grilles de figures comparatives.
+- **Normalisation du code :** Formatage de l'ensemble des scripts Python avec l'outil `black`.
+
+### Corrigé
+- **Distinction tolérance / confiance :** Correction de la formulation statistique entre intervalle de tolérance et intervalle de confiance dans l'analyse de tendance centrale (`3-Propagation`).
+- **Modèle probabiliste de la poutre :** Correction de la description mathématique de la loi uniforme de la longueur $L$ pour concorder rigoureusement avec le code numérique.
+
+### Supprimé
+- Retrait des carnets `plot-kolmogorov-pvalue.ipynb` et `plot-kolmogorov-statistics.ipynb` qui dupliquaient les exemples de la documentation officielle d'OpenTURNS.
 
 ## [1.21] - 2024-01-24
 
