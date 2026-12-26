@@ -132,12 +132,22 @@ Année universitaire 2022-2023, basée sur OpenTURNS 1.19.
 Année universitaire 2021-2022, basée sur OpenTURNS 1.17.
 
 ### Ajouté
-- Exercices de fiabilité FORM et SORM sur le modèle de poutre console.
-- Exercices de décomposition de Taylor et calculs de gradients.
-- Intégration de la validation de métamodèles multidimensionnels.
+- **Aide-mémoire OpenTURNS :** Création complète de l'aide-mémoire synthétique (`0-Deroulement/OpenTURNS cheat sheet.md`) résumant la syntaxe des distributions, des simulations de Monte-Carlo, de l'analyse de sensibilité et de la métamodélisation.
+- **Optimisation globale EGO (Thème 6) :** Ajout des carnets `Demo-Optimiser-avec-EGO.ipynb` et `Demo-open-EGO.ipynb` détaillant le critère d'amélioration espérée (*Expected Improvement*) et le compromis exploration/exploitation.
+- **Indices SRC avec bootstrap (Thème 4) :** Ajout des exercices `Exercice-SRC-with-bootstrap.ipynb` et `Exercice-SRC-with-linear-regression.ipynb` pour l'estimation des intervalles de confiance des indices de sensibilité par moindres carrés linéaires.
+- **Quadrature de Gauss tensorisée (Thème 5) :** Ajout de `tensorized-gauss-quadrature.ipynb` pour l'intégration numérique multidimensionnelle appliquée au calcul des coefficients du chaos.
+- **Fiabilité structurale (Thème 9) :** Ajout de `Exercice-FORM-SORM-cantilever-beam.ipynb` pour l'estimation des probabilités de défaillance rare et des facteurs d'importance Hasofer-Lind.
 
 ### Modifié
-- Mise à niveau de `requirements.txt` vers OpenTURNS 1.17.
+- **Migration vers OpenTURNS 1.17 :** Mise à niveau de `requirements.txt` vers OpenTURNS 1.17.
+- **API graphique :** Remplacement de `VisualTest.DrawPairs` par `VisualTest_DrawPairs` pour les nuages de paires multivariés.
+- **Simulation du chaos :** Utilisation de `FunctionalChaosRandomVector` pour l'échantillonnage direct à partir des coefficients du métamodèle.
+- **Statistiques descriptives :** Actualisation des appels `computeStandardDeviation` selon les nouvelles spécifications d'OpenTURNS 1.17.
+
+### Corrigé
+- **Optimisation CircleCI :** Suppression de la dépendance lourde `pandas` pour accélérer significativement l'installation des conteneurs de test.
+- **Stabilité de l'évaluation :** Augmentation du délai d'expiration (timeout) de `nbconvert` pour éviter les arrêts prématurés sur les simulations de Monte-Carlo exigeantes.
+- **Formulation mathématique :** Correction de l'intervalle de confiance de la moyenne dans l'exercice d'estimation en tendance centrale (`3-Propagation`).
 
 ## [1.16] - 2021-02-17
 
