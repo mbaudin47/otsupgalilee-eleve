@@ -40,13 +40,25 @@ Préparation de l'année universitaire 2026-2027, basée sur OpenTURNS 1.28.
 Année universitaire 2025-2026, basée sur OpenTURNS 1.26.
 
 ### Ajouté
-- Nouveaux exercices et devoirs de calage non linéaire de Chaboche (`8-Calage`).
-- Nouveaux carnets de démonstration de krigeage séquentiel et processus gaussiens (`6-krigeage`).
-- Exercices sur les estimateurs de Sobol et SRC par régression linéaire (`4-Sensibilite`).
+- **Calage non linéaire (Thème 8) :** Nouveaux exercices et devoirs de calage déterministe et bayésien sur le modèle de Chaboche, complétés par l'analyse de sensibilité à l'écrouissage $\gamma$ et le tracé des lois a posteriori.
+- **Processus gaussiens et krigeage (Thème 6) :** Nouveaux carnets d'interpolation spatiale 2D de données de stations météorologiques, démonstrations de krigeage 1D séquentiel et optimisation EGO.
+- **Calcul parallèle (Thème 1) :** Ajout du script autonome `Fonctions-Solution_multiprocessing.py` démontrant l'accélération d'une `PythonFunction` par parallélisation multi-cœurs (`n_cpus`).
+- **Validation du chaos polynomial (Thème 5) :** Exercices de validation croisée analytique (LOO) et vérification de l'orthogonalité des polynômes de la base.
+- **Modèle de référence centralisé :** Création de `0-Deroulement/Poutre-encastree.md` factorisant la géométrie et les propriétés mécaniques du cas d'étude utilisé à travers tous les chapitres.
+- **Infrastructure CI et métriques :** Intégration du workflow GitHub Actions, parallélisation multi-processus de la suite de tests (`run-all.sh`), et script de classement des durées d'exécution (`tests/print-durations.py`).
 
 ### Modifié
-- Mise à niveau de `requirements.txt` vers OpenTURNS 1.26.
-- Adaptation des modèles au nouveau module de processus gaussiens.
+- **Migration vers OpenTURNS 1.26 :** Actualisation de `requirements.txt` (`openturns==1.26`) et suppression de Spyder des prérequis obligatoires.
+- **Refonte de l'API de krigeage :** Remplacement de `KrigingAlgorithm` par la nouvelle API `GaussianProcessFitter` et `GaussianProcessRegression`.
+- **Méthodes du chaos polynomial :** Remplacement de la méthode obsolète `getStrataCumulatedCardinal` par `getBasisSizeFromTotalDegree`.
+- **Homogénéisation physique :** Remplacement du caoutchouc par la fibre de verre dans le modèle de poutre console et uniformisation des unités physiques ($E$ en Pa, $F$ en N, $L$ en m, $I$ en $\text{m}^4$).
+- **Optimisation de l'intégration continue :** Remplacement de l'installation de Miniforge par l'image `cimg/python:3.11` et mise en cache pip sous CircleCI (étape d'installation réduite de 5 min à moins de 30 s).
+
+### Corrigé
+- **Incompatibilité `otbenchmark` :** Résolution du crash sur `ot.LHS` via le bornage `numpy<2` et `otbenchmark>=0.2.1`.
+- **Évaluation du krigeage :** Correction de l'évaluation du score de validation prédictive $Q^2$ et de la copule dans `Exercice-Krigeage.ipynb`.
+- **Résilience et OOM en CI :** Bridage à 2 ouvriers (`N_JOBS=2`) pour respecter la mémoire du conteneur CircleCI Medium, et tolérance aux collisions de ports ZeroMQ au démarrage des noyaux.
+- **Propagation des incertitudes :** Correction de la valeur numérique du facteur d'importance de la longueur $L$ et clarification du rôle des matrices de Pearson et Spearman dans `Exercice-Tendance-centrale-cantilever-beam.ipynb`.
 
 ## [1.24] - 2025-02-25
 
