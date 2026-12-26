@@ -151,12 +151,21 @@ Année universitaire 2021-2022, basée sur OpenTURNS 1.17.
 
 ## [1.16] - 2021-02-17
 
-Année universitaire 2020-2021, basée sur OpenTURNS 1.16.
+Année universitaire 2020-2021, basée sur OpenTURNS 1.16. Version initiale structurée du cours.
 
 ### Ajouté
-- Structuration initiale des thèmes pédagogiques (Thèmes 1 à 7).
-- Carnets fondamentaux d'introduction : `Point`, `Sample`, `RandomVector`, `Distribution`.
-- Mise en place de l'intégration continue CircleCI avec `nbconvert`.
+- **Architecture pédagogique (Thèmes 1 à 9) :** Création de l'ensemble des cours magistraux et travaux pratiques articulés autour des étapes de traitement des incertitudes :
+  - **Thème 1 (Introduction) :** Manipulation des classes fondamentales `Point`, `Sample`, vecteurs aléatoires, distributions de probabilité et fonctions Python.
+  - **Thème 2 (Quantification) :** Ajustement paramétrique 1D par maximum de vraisemblance, estimation de densité non paramétrique par noyau et tests d'adéquation de Kolmogorov-Smirnov.
+  - **Thème 3 (Propagation) :** Estimation en tendance centrale, simulations de Monte-Carlo et approximations de Taylor (méthode delta linéaire et quadratique).
+  - **Thème 4 (Sensibilité) :** Analyse de sensibilité globale par indices de Sobol (Saltelli, Martinez) et coefficients de régression standardisés (SRC).
+  - **Thème 5 (Chaos polynomial) :** Décomposition sur bases de polynômes orthogonaux univariés et multivariés, et estimation des coefficients par moindres carrés.
+  - **Thème 6 (Krigeage) :** Métamodélisation par processus gaussiens, choix des noyaux de covariance et optimisation des longueurs de corrélation.
+  - **Thème 7 (SALOME-OT) :** Étude de cas industriels couplés avec la plateforme SALOME.
+  - **Thème 8 (Calage) :** Introduction au calage déterministe de paramètres par moindres carrés non linéaires.
+  - **Thème 9 (Fiabilité) :** Évaluation des probabilités de défaillance rare par les méthodes FORM et SORM sur le modèle de poutre console.
+- **Intégration continue CircleCI :** Mise en place du premier banc de test automatisé exécutant l'ensemble des carnets Jupyter via `jupyter nbconvert`.
+- **Gestion des dépendances :** Création du fichier `requirements.txt` ciblant OpenTURNS 1.16, `numpy`, `scipy`, `matplotlib` et `otbenchmark`.
 
 [Non publié]: https://github.com/mbaudin47/otsupgalilee-eleve/compare/1.26...HEAD
 [1.26]: https://github.com/mbaudin47/otsupgalilee-eleve/compare/1.24...1.26
