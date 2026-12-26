@@ -4,14 +4,14 @@
 ![Logo Sup Galilée](0-Deroulement/assemblage_logos.png)
 
 # otsupgalilee-eleve
-Cette page présente le matériel pédagogique à destination des élèves pour des cours OpenTURNS à SupGalilée (Université Paris XIII), dans l'option Mathématiques Appliquées et Calcul Scientifique (MACS). L'objectif pédagogique de ce cours est de compléter la formation des élèves sur le traitement des incertitudes par une formation qui mêle la théorie et la pratique en langage Python avec la librairie OpenTURNS.
+Cette page présente le matériel pédagogique à destination des élèves pour des cours OpenTURNS à SupGalilée (Université Paris XIII), dans l'option Mathématiques Appliquées et Calcul Scientifique (MACS). L'objectif pédagogique de ce cours est de compléter la formation des élèves sur le traitement des incertitudes par une formation qui mêle la théorie et la pratique en langage Python avec la bibliothèque OpenTURNS.
 Nous fournissons des rappels de cours ainsi que des présentations thématiques accompagnés d'exercices corrigés. Plusieurs devoirs sont fournis pour chaque thème. 
 
 **Contact** : Michaël Baudin, michael.baudin.supgalilee@gmail.com
 
 ## Principes
 Les principes généraux de la formation sont les suivants.
-* Travaux pratiques OpenTURNS : 16 séances de 3h de novembre à février
+* Travaux pratiques OpenTURNS : 12 séances de 3h de janvier à février
 * Évaluation : Travail, éventuellement en groupe, sur un projet.
 
 La liste suivante présente un exemple de déroulement possible :
