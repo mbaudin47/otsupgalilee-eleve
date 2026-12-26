@@ -79,7 +79,7 @@ jupyter lab
 
 ## Exécution des tests unitaires
 
-Le dépôt contient une suite de tests automatisés validant l'ensemble des 107 notebooks et des scripts Python.
+Le dépôt contient une suite de tests automatisés validant l'ensemble des 84 notebooks élèves et des scripts Python.
 
 Pour exécuter tous les tests :
 ```bash
@@ -97,6 +97,9 @@ Pour tester manuellement un dossier ou limiter le nombre de processus :
 # Exemple sur le chapitre 8 avec 4 processus en parallèle :
 python tests/find-ipynb-files.py 8-Calage 100 -j 4
 ```
+
+## Historique des versions
+L'historique complet des évolutions par promotion et version d'OpenTURNS est consigné dans le fichier [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 Ce projet est distribué sous licence GNU Lesser General Public License v3.0 (voir le fichier [LICENSE](LICENSE)).
