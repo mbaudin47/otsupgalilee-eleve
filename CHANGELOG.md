@@ -89,12 +89,21 @@ Année universitaire 2024-2025, basée sur OpenTURNS 1.24.
 Année universitaire 2023-2024, basée sur OpenTURNS 1.21.
 
 ### Ajouté
-- Table des matières globale et organisation thématique du cours (Thèmes 1 à 9).
-- Exemples et exercices de krigeage 2D spatiaux issus de cas d'ingénierie (StackOverflow).
-- Devoirs d'analyse de sensibilité sur la poutre en traction axiale.
+- **Chaos polynomial par intégration et moindres carrés (Thème 5) :** Ajout de `Exercice-chaos-cantilever-beam-Integration.ipynb` (PCE calculé par quadrature) et de `Exercice-chaos-ishigami-LeastSquares.ipynb` (PCE par régression sur la fonction non linéaire Ishigami).
+- **Méthodologie globale d'étude des incertitudes :** Intégration du schéma de référence de la méthodologie ABC dans la page d'accueil (`0-Deroulement/Presentation.md`), avec mise en évidence de l'étape C' d'analyse de sensibilité.
+- **Harmonisation des notations :** Refonte de `0-Deroulement/Notations.md` fixant les conventions mathématiques rigoureuses du cours (majuscules pour les variables aléatoires, minuscules pour les réalisations, etc.).
+- **Partenaires industriels :** Actualisation des logos institutionnels du consortium OpenTURNS (EDF R&D, Airbus, Phimeca, ONERA, IMACS).
 
 ### Modifié
-- Support d'OpenTURNS 1.21.
+- **Migration vers OpenTURNS 1.21 :** Mise à niveau de l'ensemble des carnets du cours pour la version 1.21.
+- **API graphique et palettes :** Adaptation des tracés aux nouvelles fonctions de gestion des couleurs (`Drawable.BuildDefaultPalette` et `BuildPalette`).
+- **Analyse de corrélation :** Mise à jour des calculs de corrélation linéaire et de rang avec la classe `CorrelationAnalysis`.
+- **Manipulation des échantillons :** Actualisation des méthodes d'affichage et de conversion pour les classes `Point` et `Sample`.
+
+### Corrigé
+- **Krigeage et processus gaussiens :** Correction des modèles de covariance et des paramètres d'optimisation dans les exercices du Thème 6.
+- **Table des matières et liens :** Correction des liens hypertextes et de la table des matières dans `Theme-3-propagation.md`.
+- **Pipeline CI CircleCI :** Correction de la procédure d'installation pip pour stabiliser l'environnement d'exécution des tests sous Linux.
 
 ## [1.19] - 2023-03-04
 
