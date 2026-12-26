@@ -17,9 +17,10 @@ import time
 import warnings
 
 
-def executeIpythonNotebook(ipythonNBFile):
+def executeIpythonNotebook(ipythonNBFile, max_retries=3):
     """
     Execute the given notebook file using jupyter nbconvert.
+    Retries automatically in case of ephemeral ZMQ port collision or kernel startup failure.
     Returns (ipythonNBFile, returncode == 0, elapsed_time, stderr_output).
     Generates a temporary script which is deleted afterwards.
     """
@@ -35,25 +36,45 @@ def executeIpythonNotebook(ipythonNBFile):
         basename,
     ]
     t0 = time.time()
-    try:
-        res = subprocess.run(
-            command,
-            cwd=dirname if dirname else None,
-            capture_output=True,
-            text=True,
+    returncode = 1
+    stderr = ""
+    for attempt in range(max_retries):
+        try:
+            res = subprocess.run(
+                command,
+                cwd=dirname if dirname else None,
+                capture_output=True,
+                text=True,
+            )
+            returncode = res.returncode
+            stderr = res.stderr
+        except Exception as e:
+            returncode = 1
+            stderr = str(e)
+        finally:
+            filename, fileExtension = os.path.splitext(basename)
+            convertNBFile = os.path.join(
+                dirname, filename + ".nbconvert" + fileExtension
+            )
+            if os.path.exists(convertNBFile):
+                try:
+                    os.remove(convertNBFile)
+                except OSError:
+                    pass
+
+        if returncode == 0:
+            break
+
+        # Check for ephemeral kernel startup race condition or ZMQ port collision
+        is_port_collision = (
+            "Address already in use" in stderr
+            or "Kernel died before replying" in stderr
         )
-        returncode = res.returncode
-        stderr = res.stderr
-    except Exception as e:
-        returncode = 1
-        stderr = str(e)
-    finally:
-        filename, fileExtension = os.path.splitext(basename)
-        convertNBFile = os.path.join(
-            dirname, filename + ".nbconvert" + fileExtension
-        )
-        if os.path.exists(convertNBFile):
-            os.remove(convertNBFile)
+        if is_port_collision and attempt < max_retries - 1:
+            time.sleep(1.0 * (attempt + 1))
+            continue
+
+        break
 
     elapsed = time.time() - t0
     success = returncode == 0

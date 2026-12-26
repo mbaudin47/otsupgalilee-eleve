@@ -53,6 +53,22 @@ def print_durations_report(csv_file, top_n=20, show_all=False):
     max_time = records[0]["duration"]
     min_time = records[-1]["duration"]
 
+    # Check for failed tests and alert prominently
+    failed_records = [r for r in records if r["status"] == "FAILED"]
+    if failed_records:
+        print("\n" + "!" * 80, file=sys.stderr)
+        print(
+            f"  ATTENTION : {len(failed_records)} TEST(S) EN ÉCHEC (FAILED)",
+            file=sys.stderr,
+        )
+        print("!" * 80, file=sys.stderr)
+        for r in failed_records:
+            print(
+                f"  - [{r['type']}] {r['file']} ({r['duration']:.2f} s)",
+                file=sys.stderr,
+            )
+        print("!" * 80 + "\n", file=sys.stderr)
+
     # Number of items to display
     display_records = records if show_all else records[:top_n]
 
