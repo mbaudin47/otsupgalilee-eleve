@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "fr-FR"
+early_access: false
+
+tone_instructions: >-
+  Adopter un ton constructif, bienveillant et rigoureux, adapté à du matériel
+  pédagogique universitaire pour un cours de mathématiques appliquées et calcul
+  scientifique (MACS) avec OpenTURNS, NumPy, SciPy et Matplotlib.
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "master"
+      - "main"
+      - "dec26"
+      - "juin26"
+  path_filters:
+    - "!**/*.png"
+    - "!**/*.svg"
+    - "!**/*.jpg"
+    - "!**/*.pdf"
+    - "!**/*.csv"
+    - "!**/*.bib"
+    - "!**/*.nbconvert.ipynb"
+  path_instructions:
+    - path: "**/*.ipynb"
+      instructions: >-
+        Revue de carnets Jupyter pour des TP d'étudiants en mathématiques appliquées :
+        - Vérifier l'exactitude des appels OpenTURNS (OpenTURNS >= 1.26).
+        - Veiller à la clarté pédagogique du code, aux noms de variables explicites et aux commentaires pertinents.
+        - Vérifier la reproductibilité (graines aléatoires si nécessaire) et la bonne gestion des sorties graphiques.
+        - Signaler les éventuelles régressions de performance ou calculs redondants.
+    - path: "**/*.py"
+      instructions: >-
+        Revue de scripts Python :
+        - Respect des standards PEP 8 et des bonnes pratiques Python 3.
+        - Vérifier la gestion des erreurs, le parallélisme (multiprocessing) et l'absence de mutations globales de répertoire courant.
+    - path: "tests/**"
+      instructions: >-
+        Vérifier la robustesse des scripts de test d'intégration continue,
+        la portabilité et la bonne gestion des ressources système.
+
+chat:
+  auto_reply: true
