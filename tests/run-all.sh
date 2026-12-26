@@ -18,7 +18,7 @@ cd ..
 
 status=0
 DURATIONS_FILE="tests/.durations.csv"
-N_JOBS="${N_JOBS:-4}"
+N_JOBS="${N_JOBS:-$(nproc 2>/dev/null || echo 4)}"
 rm -f "$DURATIONS_FILE"
 
 # Execute IPython Notebooks in all subdirectories
