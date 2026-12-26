@@ -110,12 +110,22 @@ Année universitaire 2023-2024, basée sur OpenTURNS 1.21.
 Année universitaire 2022-2023, basée sur OpenTURNS 1.19.
 
 ### Ajouté
-- Rédaction du guide de krigeage et du guide du chaos polynomial.
-- Exercices de troncature de distributions et intégration de Gauss-Kronrod.
-- Démonstration de l'algorithme d'optimisation globale EGO (*Efficient Global Optimization*).
+- **Guides méthodologiques (Thèmes 5 & 6) :** Rédaction complète du guide de krigeage (`guide-krigeage.md`) et du guide du chaos polynomial (`guide-chaos-polynomial.md`) explicitant les fondements mathématiques, les types de noyaux de covariance et le choix des bases orthogonales.
+- **Sensibilité aux hyperparamètres de krigeage :** Ajout de `Demo-krigeage-1D-mauvais-theta.ipynb` illustrant l'impact d'une mauvaise longueur de corrélation $\theta$ sur l'intervalle de confiance et l'interpolation.
+- **Lignes de niveau 2D :** Ajout de `1-Intro-OT/Extra/contour_plot_with_OpenTURNS.ipynb` pour l'apprentissage du tracé de contours 2D avec `ot.Contour`.
+- **Estimation non paramétrique (Thème 2) :** Enrichissement des exercices d'estimation par noyau de densité avec les données du geyser *Old Faithful* et personnalisation des histogrammes sans bords.
+- **Suivi de calcul :** Intégration du module `tqdm` dans `requirements.txt` pour le suivi des boucles d'évaluation intensives.
 
 ### Modifié
-- Support d'OpenTURNS 1.19.
+- **Migration vers OpenTURNS 1.19 :** Mise à niveau globale de `requirements.txt` et adaptation des notebooks du cours.
+- **Remplacement de la classe dépréciée `Rot` :** Abandon de l'ancienne classe de rotation au profit des fonctions natives d'algèbre géométrique.
+- **Documentation du code :** Ajout systématique de docstrings conformes PEP 257 dans les fonctions Python avec spécification des types d'entrée/sortie.
+- **Priorité aux classes natives OpenTURNS :** Remplacement des structures NumPy par `ot.Point` et `ot.Sample` dans les démonstrations d'introduction.
+
+### Corrigé
+- **Gestion des équations LaTeX :** Reformatage des expressions mathématiques dans les guides Markdown pour un rendu fidèle sur GitHub.
+- **Insertion des médias :** Correction des chemins d'accès relatifs des images et logos partenaires dans les présentations des Thèmes 1 et 2.
+- **Pipeline CI CircleCI :** Migration de l'environnement virtuel vers Miniforge sous Docker pour stabiliser la résolution des paquets Conda.
 
 ## [1.17] - 2022-02-16
 
