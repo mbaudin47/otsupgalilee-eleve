@@ -9,6 +9,17 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: "part-1-intro-prop-kriging"
+            dirs: "1-Intro-OT 3-Propagation 6-krigeage"
+          - group: "part-2-quantif-sensi-calage"
+            dirs: "2-Quantification 4-Sensibilite 8-Calage"
+          - group: "part-3-chaos-salome-fiabilite"
+            dirs: "5-Chaos 7-SALOME-OT 9-Fiabilite"
+
     defaults:
       run:
         shell: bash -el {0}
@@ -30,15 +41,20 @@ jobs:
         run: |
           pip install --requirement requirements.txt
 
-      - name: Run tests
+      - name: Check naming conventions
+        run: |
+          python tests/check-naming-conventions.py .
+
+      - name: Run tests (${{ matrix.group }})
         run: |
           cd tests
-          bash run-all.sh
+          bash run-all.sh ${{ matrix.dirs }}
 
       - name: Upload test durations artifact
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-durations
+          name: test-durations-${{ matrix.group }}
           path: tests/.durations.csv
           if-no-files-found: ignore
+          include-hidden-files: true

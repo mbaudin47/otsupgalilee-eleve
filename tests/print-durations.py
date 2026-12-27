@@ -4,7 +4,7 @@ Display a summary table of test execution durations sorted from slowest to faste
 
 Examples
 --------
-$ python3 print-durations.py [durations_csv_file] [--top N] [--all]
+$ python3 print-durations.py [durations_csv_file] [--top N] [--all] [--wall-clock seconds]
 """
 
 import argparse
@@ -13,7 +13,7 @@ import os
 import sys
 
 
-def print_durations_report(csv_file, top_n=20, show_all=False):
+def print_durations_report(csv_file, top_n=20, show_all=False, wall_time=None):
     """
     Read test durations from CSV and display a formatted summary table.
     """
@@ -100,10 +100,33 @@ def print_durations_report(csv_file, top_n=20, show_all=False):
             flush=True,
         )
 
+    # Detect physical and allocated CPUs
+    cpus_physical = os.cpu_count() or 1
+    try:
+        cpus_allocated = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        cpus_allocated = cpus_physical
+
     print("-" * 80, flush=True)
     print("Statistiques globales :", flush=True)
     print(f"  - Total fichiers testés        : {total_files}", flush=True)
     print(f"  - Durée cumulée (temps CPU)   : {total_cpu_time:.2f} s", flush=True)
+
+    if wall_time and wall_time > 0:
+        cpus_effective = total_cpu_time / wall_time
+        efficiency = (
+            (cpus_effective / cpus_allocated) * 100 if cpus_allocated > 0 else 0.0
+        )
+        print(f"  - Durée réelle (wall-clock)   : {wall_time:.2f} s", flush=True)
+        print(
+            f"  - CPUs alloués par le système : {cpus_allocated} (sur {cpus_physical} cœurs physiques)",
+            flush=True,
+        )
+        print(
+            f"  - CPUs effectifs mobilisés    : {cpus_effective:.2f} cœurs (efficacité : {efficiency:.1f} %)",
+            flush=True,
+        )
+
     print(f"  - Durée moyenne par fichier   : {avg_time:.2f} s", flush=True)
     print(
         f"  - Fichier le plus rapide      : {min_time:.2f} s ({records[-1]['file']})",
@@ -137,6 +160,19 @@ if __name__ == "__main__":
         action="store_true",
         help="Afficher l'intégralité des scripts sans troncature",
     )
+    parser.add_argument(
+        "--wall-clock",
+        "--wall-time",
+        dest="wall_time",
+        type=float,
+        default=None,
+        help="Durée réelle totale écoulée (wall-clock time) en secondes",
+    )
     args = parser.parse_args()
 
-    print_durations_report(args.csv_file, top_n=args.top, show_all=args.all)
+    print_durations_report(
+        args.csv_file,
+        top_n=args.top,
+        show_all=args.all,
+        wall_time=args.wall_time,
+    )
