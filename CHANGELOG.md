@@ -12,6 +12,7 @@ Préparation de l'année universitaire 2026-2027, basée sur OpenTURNS 1.28.
 ### Ajouté
 - Migration vers **OpenTURNS 1.28** (environnement local `supgalilee2627` sous Python 3.12).
 - Workflow GitHub Actions (`.github/workflows/ci.yml`) pour l'intégration continue.
+- Parallélisation matricielle sous GitHub Actions répartissant l'évaluation des 84 carnets et 3 scripts sur 3 chaînes équilibrées de façon mathématiquement optimale (temps maximal réduit à 115 s CPU par exécuteur).
 - Parallélisation multi-processus de la suite de tests unitaires via `ProcessPoolExecutor` (avec support de l'option `-j / --jobs`).
 - Détection dynamique du nombre total de cœurs disponibles sur la machine locale via `nproc`.
 - Mesure du temps réel (*wall-clock time*) dans `tests/run-all.sh` et calcul du nombre de processeurs effectifs mobilisés et du taux d'efficacité du parallélisme dans `tests/print-durations.py` via l'option `--wall-clock`.
