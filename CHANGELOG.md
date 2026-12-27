@@ -34,6 +34,9 @@ Préparation de l'année universitaire 2026-2027, basée sur OpenTURNS 1.28.
 - Bridage du parallélisme à `N_JOBS=2` sur CircleCI pour respecter les quotas stricts du conteneur Docker Medium (2 CPU, 4 Go RAM) et éliminer les plantages par dépassement de mémoire (OOM).
 - `README.md` : documentation de `tests/run-all.sh`, suppression des versions dupliquées, ajout du badge GitHub Actions, référence à `setup-conda.sh` et licence LGPL v3.
 
+### Corrigé
+- Gestion de l'absence du module `otguibase` dans `7-SALOME-OT/Cantilever-Beam/cantileverBeam-symbolic.py` lors de l'exécution du banc de tests hors de la plateforme graphique SALOME-Hydro.
+
 ### Supprimé
 - Retrait des répertoires `Solutions/` (37 fichiers) pour la distribution de la version élève sans corrigés.
 - Suppression du fichier redondant `requirements.yml` au profit exclusif de `requirements.txt`.
