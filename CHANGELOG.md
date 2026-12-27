@@ -33,7 +33,9 @@ Préparation de l'année universitaire 2026-2027, basée sur OpenTURNS 1.28.
 - Chapitre 8 (Calage) : utilisation du solveur `ot.NLopt("LD_LBFGS")` pour garantir la convergence sur le modèle de Chaboche.
 - Optimisation majeure de l'étape d'installation CircleCI : utilisation de `cimg/python:3.11`, suppression du téléchargement de Miniforge, élimination de la compilation C++ de NumPy et mise en cache pip (installation réduite de 5 min à moins de 30 s).
 - Bridage du parallélisme à `N_JOBS=2` sur CircleCI pour respecter les quotas stricts du conteneur Docker Medium (2 CPU, 4 Go RAM) et éliminer les plantages par dépassement de mémoire (OOM).
-- `README.md` : documentation de `tests/run-all.sh`, suppression des versions dupliquées, ajout du badge GitHub Actions, référence à `setup-conda.sh` et licence LGPL v3.
+- Factorisation du modèle de poutre encastrée : utilisation de `openturns.usecases.cantilever_beam.CantileverBeam` dans les chapitres aval (`5-Chaos`, `6-krigeage`, `9-Fiabilite`, `4-Sensibilite/Stack`), éliminant la duplication de `class Plongeoir` et des instanciations manuelles.
+- Factorisation du modèle de crue de rivière : utilisation de `openturns.usecases.flood_model.FloodModel` dans les exercices d'analyse de sensibilité (`4-Sensibilite`), éliminant la duplication de `functionCrue8vars` et des lois marginales ($Q, K_s, Z_v, Z_m$).
+- `README.md` : documentation de `tests/run-all.sh`, formalisation de la doctrine de factorisation des modèles de référence (poutre encastrée et modèle de crue via `openturns.usecases`), suppression des versions dupliquées, ajout du badge GitHub Actions, référence à `setup-conda.sh` et licence LGPL v3.
 
 ### Corrigé
 - Gestion de l'absence du module `otguibase` dans `7-SALOME-OT/Cantilever-Beam/cantileverBeam-symbolic.py` lors de l'exécution du banc de tests hors de la plateforme graphique SALOME-Hydro.

@@ -43,6 +43,36 @@ Thèmes abordés :
 - [Thème 8 : Calage](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/8-Calage/Theme-8-Calage.md)
 - [Thème 9 : Fiabilité](https://github.com/mbaudin47/otsupgalilee-eleve/blob/master/9-Fiabilite/Exercice-FORM-SORM-cantilever-beam.ipynb)
 
+## Modèles de référence et doctrine de factorisation
+
+Le cours illustre les méthodes d'analyse d'incertitudes principalement sur le modèle mécanique et probabiliste de la **poutre encastrée** (ou *plongeoir*), décrit en détail dans le document de référence [0-Deroulement/Poutre-encastree.md](0-Deroulement/Poutre-encastree.md), ainsi que sur le **modèle de crue de rivière** (*flood model*).
+
+### Compromis entre autonomie pédagogique et factorisation de code
+Pour concilier l'autonomie de chaque carnet Jupyter (pouvant être téléchargé et exécuté isolément) et la réduction de la duplication de code :
+
+1. **Apprentissage de la modélisation objet (Thèmes 3 et 4) :**  
+   La définition de la poutre encastrée sous la forme d'une classe Python structurée (`class Plongeoir` ou `class CantileverBeam`) est maintenue explicitement dans les premiers exercices. Cet objectif pédagogique enseigne aux étudiants comment encapsuler un modèle physique (`SymbolicFunction` ou `PythonFunction`) et un modèle probabiliste (`JointDistribution`) au sein d'une classe réutilisable.
+
+2. **Factorisation via les cas d'étude natifs d'OpenTURNS (Thèmes 5 à 9) :**  
+   Afin de ne pas introduire de bibliothèque locale personnalisée (qui briserait l'exécution autonome des carnets hors de l'arborescence du dépôt), les carnets avancés (Chaos polynomial, Krigeage, Calage, Fiabilité) s'appuient directement sur les cas d'étude officiels intégrés nativement à OpenTURNS :
+   * **Poutre encastrée ([Cantilever beam](https://openturns.github.io/openturns/latest/usecases/use_case_cantilever_beam.html)) :**
+     ```python
+     from openturns.usecases import cantilever_beam
+
+     cb = cantilever_beam.CantileverBeam()
+     model = cb.model
+     # Attention : utiliser independentDistribution lorsque les entrées sont indépendantes
+     distribution = cb.independentDistribution
+     ```
+   * **Modèle de crue ([Flood model](https://openturns.github.io/openturns/latest/usecases/use_case_flood_model.html)) :**
+     ```python
+     from openturns.usecases import flood_model
+
+     fm = flood_model.FloodModel()
+     model = fm.model
+     distribution = fm.distribution
+     ```
+
 ## Installation du contenu pédagogique
 Pour récupérer le contenu de la formation :
 ```bash
