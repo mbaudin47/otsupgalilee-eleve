@@ -2,8 +2,17 @@
 # coding: utf-8
 
 from __future__ import print_function
+import sys
 import openturns as ot
-import otguibase
+
+try:
+    import otguibase
+except ModuleNotFoundError:
+    print(
+        "Notice: otguibase is only available within SALOME-Hydro platform. "
+        "Skipping standalone execution."
+    )
+    sys.exit(0)
 
 myStudy = otguibase.OTStudy("Study_CantileverBeam")
 
