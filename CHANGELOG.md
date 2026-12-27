@@ -14,7 +14,7 @@ Préparation de l'année universitaire 2026-2027, basée sur OpenTURNS 1.28.
 - Workflow GitHub Actions (`.github/workflows/ci.yml`) pour l'intégration continue.
 - Parallélisation multi-processus de la suite de tests unitaires via `ProcessPoolExecutor` (avec support de l'option `-j / --jobs`).
 - Détection dynamique du nombre total de cœurs disponibles sur la machine locale via `nproc`.
-- Script de mesure et de classement des temps d'exécution des tests (`tests/print-durations.py`).
+- Mesure du temps réel (*wall-clock time*) dans `tests/run-all.sh` et calcul du nombre de processeurs effectifs mobilisés et du taux d'efficacité du parallélisme dans `tests/print-durations.py` via l'option `--wall-clock`.
 - Mécanisme de réessai automatique (retry) dans `tests/find-ipynb-files.py` en cas de collision éphémère de ports TCP ZeroMQ.
 - Sauvegarde systématique des artefacts de test (`test-durations.csv`) sur CircleCI (`when: always`) et GitHub Actions (`if: always()`).
 - Fichier de configuration `.coderabbit.yaml` pour la revue de code automatique sur les Pull Requests.

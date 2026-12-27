@@ -16,6 +16,7 @@ python -c "import openturns; print(openturns.__version__); exit()"
 # Run tests
 cd ..
 
+T_START=$(date +%s)
 status=0
 DURATIONS_FILE="tests/.durations.csv"
 N_JOBS="${N_JOBS:-$(nproc 2>/dev/null || echo 4)}"
@@ -29,9 +30,12 @@ for d in 0-Deroulement 1-Intro-OT 2-Quantification 3-Propagation 4-Sensibilite 5
     python tests/find-py-files.py "$d" -j "$N_JOBS" --durations-file "$DURATIONS_FILE" || status=1
 done
 
-# Print summary table of execution durations
+T_END=$(date +%s)
+TOTAL_WALL_TIME=$((T_END - T_START))
+
+# Print summary table of execution durations with effective CPU usage
 if [ -f "$DURATIONS_FILE" ]; then
-    python tests/print-durations.py "$DURATIONS_FILE"
+    python tests/print-durations.py "$DURATIONS_FILE" --wall-clock "$TOTAL_WALL_TIME"
 fi
 
 if [ $status -ne 0 ]; then
