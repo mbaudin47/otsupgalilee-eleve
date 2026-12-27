@@ -30,6 +30,10 @@ jobs:
         run: |
           pip install --requirement requirements.txt
 
+      - name: Check naming conventions
+        run: |
+          python tests/check-naming-conventions.py .
+
       - name: Run tests
         run: |
           cd tests
@@ -42,3 +46,4 @@ jobs:
           name: test-durations
           path: tests/.durations.csv
           if-no-files-found: ignore
+          include-hidden-files: true

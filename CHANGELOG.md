@@ -15,11 +15,14 @@ Préparation de l'année universitaire 2026-2027, basée sur OpenTURNS 1.28.
 - Parallélisation multi-processus de la suite de tests unitaires via `ProcessPoolExecutor` (avec support de l'option `-j / --jobs`).
 - Détection dynamique du nombre total de cœurs disponibles sur la machine locale via `nproc`.
 - Mesure du temps réel (*wall-clock time*) dans `tests/run-all.sh` et calcul du nombre de processeurs effectifs mobilisés et du taux d'efficacité du parallélisme dans `tests/print-durations.py` via l'option `--wall-clock`.
+- Programme de contrôle statique des conventions de nommage (`tests/check-naming-conventions.py`) vérifiant l'absence d'espaces blancs, le format des chapitres et l'intitulé des dossiers de devoirs, intégré en prérequis dans `tests/run-all.sh` et dans GitHub Actions.
+- Support de l'exécution modulaire ciblée par arguments dans `tests/run-all.sh` (ex. `bash run-all.sh 1-Intro-OT 8-Calage`) et détection robuste du répertoire racine du dépôt.
 - Mécanisme de réessai automatique (retry) dans `tests/find-ipynb-files.py` en cas de collision éphémère de ports TCP ZeroMQ.
 - Sauvegarde systématique des artefacts de test (`test-durations.csv`) sur CircleCI (`when: always`) et GitHub Actions (`if: always()`).
 - Fichier de configuration `.coderabbit.yaml` pour la revue de code automatique sur les Pull Requests.
 
 ### Modifié
+- Normalisation des noms de fichiers : renommage sans espaces blancs de l'aide-mémoire (`0-Deroulement/OpenTURNS_cheat_sheet.md` et `.pdf`).
 - Factorisation du banc de tests : création du module partagé `tests/test_utils.py` regroupant la découverte des fichiers, l'orchestration multi-processus, la gestion des arguments et l'export CSV des durées, éliminant la duplication entre `find-ipynb-files.py` et `find-py-files.py`.
 - Chapitre 6 (Krigeage) : utilisation des classes de processus gaussiens graduées dans le module principal `ot` (`ot.GaussianProcessFitter`, `ot.GaussianProcessRegression`, `ot.GaussianProcessConditionalCovariance`, `ot.ConditionedGaussianProcess`).
 - Chapitres 4 et 5 : appel de `.getResult().getMetaModel()` sur `ot.LinearLeastSquares`.
