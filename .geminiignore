@@ -1,0 +1,12 @@
+# Caches Python et Jupyter
+__pycache__/
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Profilage et fichiers temporaires
+tests/.durations.csv
+*.tmp
+*.log
+
+# Environnements virtuels locaux
+venvOTSupGalilee/
