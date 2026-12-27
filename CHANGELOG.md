@@ -20,6 +20,7 @@ Préparation de l'année universitaire 2026-2027, basée sur OpenTURNS 1.28.
 - Fichier de configuration `.coderabbit.yaml` pour la revue de code automatique sur les Pull Requests.
 
 ### Modifié
+- Factorisation du banc de tests : création du module partagé `tests/test_utils.py` regroupant la découverte des fichiers, l'orchestration multi-processus, la gestion des arguments et l'export CSV des durées, éliminant la duplication entre `find-ipynb-files.py` et `find-py-files.py`.
 - Chapitre 6 (Krigeage) : utilisation des classes de processus gaussiens graduées dans le module principal `ot` (`ot.GaussianProcessFitter`, `ot.GaussianProcessRegression`, `ot.GaussianProcessConditionalCovariance`, `ot.ConditionedGaussianProcess`).
 - Chapitres 4 et 5 : appel de `.getResult().getMetaModel()` sur `ot.LinearLeastSquares`.
 - Chapitre 9 (Fiabilité) : configuration du point initial directement sur le solveur (`solver.setStartingPoint(...)`) pour FORM et SORM.
